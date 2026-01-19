@@ -1,8 +1,7 @@
-
 #include <iostream>
 using namespace std;
 
-//Funkcje do sprawdzania błędów 
+//funkcje do sprawdzania błędów 
 int getValidatedInt (string prompt){
     int value;
     cout<<prompt<<endl;
@@ -36,25 +35,16 @@ int main()
     //znaki domyślne dla ustawień systemu
     setlocale(LC_ALL, "");
 
+    //tablice do przechowywania danych o produktach
     string productNames[100];
-    string productName;
-    bool duplicateFound = false;
-    int duplicateIndex = 0;
     int quantities[100];
     float prices[100];
-    int counterOfElements = 0;
-    int option = 0;
-    int editingOption; 
-    float calculatedPrize;
-    int numOfProduct;
-    int selectedNumOfProduct;
-    int realNumOfProduct;
-    float totalStockValue = 0;
-    float highestValue = 0;
-    string highestValueProductName;
-    int highestValueProductQuantity;
 
+    //licznik elementów w magazynie
+    int counterOfElements = 0; 
+    
     //Zarządzanie magazynem
+    int option = 0;
     while (option != 6) {
         cout<<endl<<"=== Menu zarządzania magazynem ==="<<endl;
         cout<<"1. Dodaj produkt"<<endl;
@@ -68,8 +58,10 @@ int main()
         
         switch (option){
             //Dodawanie produktu
-            case 1:
-                duplicateFound = false;
+            case 1: {
+                bool duplicateFound = false;
+                int duplicateIndex = 0;
+                string productName;
                 if (counterOfElements<100){
                     cout<<endl<<"Podaj nazwę produktu: "<<endl;
                     getline(cin, productName);
@@ -84,7 +76,8 @@ int main()
                         }      
                     }
                     if (duplicateFound){
-                        cout<<"Istnieje już taki produkt, możesz go edytować, ale nie możesz dodać drugiego o takiej samej nazwie\nTen produkt ma nr. "<<duplicateIndex+1<<endl;
+                        cout<<"Istnieje już taki produkt, możesz go edytować, ale nie możesz dodać drugiego o takiej samej nazwie\n"
+                            <<"Ten produkt ma nr. "<<duplicateIndex+1<<endl;
                     }else{  
                         productNames[counterOfElements] = productName;
                         quantities[counterOfElements] = getValidatedInt("Podaj ilość produktów: ");
@@ -95,9 +88,12 @@ int main()
                     cout<<"Maksymalna liczba produktów (100) osiągnięta"<<endl;
                 }
                 break;
-
+            }
+            
             //Wyświetlanie raportu
-            case 2:
+            case 2: {
+                int numOfProduct;
+                float calculatedPrize;
                 cout<<endl<<"=== Raport magazynu ==="<<endl;    
                 if (counterOfElements == 0){
                     cout<<"Magazyn jest pusty"<<endl;
@@ -105,30 +101,38 @@ int main()
                     for (int i=0; i<counterOfElements; i++){
                             calculatedPrize = quantities[i] * prices[i];
                             numOfProduct = i+1;
-                            cout<<numOfProduct<<". Produkt: "<<productNames[i]<<", Ilość: "<<quantities[i]<<", Cena jednostkowa: "<<prices[i]<<" zł, Łączna wartość: "<<calculatedPrize<<" zł"<<endl;
+                            cout<<numOfProduct<<". Produkt: "<<productNames[i]<<", Ilość: "
+                                <<quantities[i]<<", Cena jednostkowa: "<<prices[i]<<" zł, Łączna wartość: "
+                                <<calculatedPrize<<" zł"<<endl;
                     }
                 }
                 break;
+            }
+                
 
             //Edytowanie produktu
-            case 3:
+            case 3: {
                 cout<<endl;
                 if (counterOfElements == 0){
                     cout<<"Magazyn jest pusty"<<endl;
                 }else{
                     //Obsługa błędu wybrania nieistiejącego produktu
+                    int selectedNumOfProduct;
                     do {
-                        selectedNumOfProduct = getValidatedInt("Wybierz numer produktu którego chcesz edytować (możliwa edycja ilości lub ceny jednostkowej produktu):");
+                        selectedNumOfProduct = getValidatedInt("Wybierz numer produktu którego chcesz edytować "
+                                                                "(możliwa edycja ilości lub ceny jednostkowej produktu):");
                         if (selectedNumOfProduct>counterOfElements || selectedNumOfProduct<=0){
                             cout<<"Nie istnieje produkt o takim numerze"<<endl<<endl;
                             cin.clear();
                         }
                     } while (selectedNumOfProduct>counterOfElements || selectedNumOfProduct<=0);
 
-                    cout<<"Wybrany produkt to: "<<productNames[selectedNumOfProduct-1]<<" jego ilość to: "<<quantities[selectedNumOfProduct-1]<<" a jego cena to: "<<prices[selectedNumOfProduct-1]<<" zł"<<endl;
+                    cout<<"Wybrany produkt to: "<<productNames[selectedNumOfProduct-1]<<" jego ilość to: "
+                        <<quantities[selectedNumOfProduct-1]<<" a jego cena to: "<<prices[selectedNumOfProduct-1]<<" zł"<<endl;
                     cout<<"1. Edytuj ilość"<<endl;
                     cout<<"2. Edytuj cenę"<<endl;
                     //Obsługa błędu wybrania opcji spoza zakresu (1-2)
+                    int editingOption; 
                     do {
                         editingOption = getValidatedInt("Wybierz opcję:");
                         if (editingOption != 1 && editingOption != 2){
@@ -148,17 +152,21 @@ int main()
                     default:
                         break;
                     }
-                    cout<<"Produkt po edycji: "<<productNames[selectedNumOfProduct-1]<<" jego ilość to: "<<quantities[selectedNumOfProduct-1]<<" a jego cena to: "<<prices[selectedNumOfProduct-1]<<" zł"<<endl;
+                    cout<<"Produkt po edycji: "<<productNames[selectedNumOfProduct-1]<<" jego ilość to: "
+                        <<quantities[selectedNumOfProduct-1]<<" a jego cena to: "<<prices[selectedNumOfProduct-1]<<" zł"<<endl;
                 }
                 break;
+            }
+                
 
             //Usuwanie produktu
-            case 4:
+            case 4: {
                 cout<<endl;
                 if (counterOfElements == 0){
                     cout<<"Magazyn jest pusty"<<endl;
                 }else{
                     //Obsługa błędu wybrania nieistiejącego produktu
+                    int selectedNumOfProduct;
                     do {
                         selectedNumOfProduct = getValidatedInt("Wybierz numer produktu którego chcesz usunąć:");
                         if (selectedNumOfProduct>counterOfElements || selectedNumOfProduct<=0){
@@ -166,10 +174,11 @@ int main()
                             cin.clear();
                         }
                     } while (selectedNumOfProduct>counterOfElements || selectedNumOfProduct<=0);
-
-                    realNumOfProduct = selectedNumOfProduct-1;
-                    cout<<"Wybrany produkt to: "<<productNames[realNumOfProduct]<<" jego ilość to: "<<quantities[realNumOfProduct]<<" a jego cena to: "<<prices[realNumOfProduct]<<endl;
-                    editingOption = getValidatedInt("Czy na pewno chcesz usunąć ten produkt?\nJeśli tak - wybierz 1, jeśli nie - wybierz dowolną inną liczbę");
+                    int realNumOfProduct = selectedNumOfProduct-1;
+                    cout<<"Wybrany produkt to: "<<productNames[realNumOfProduct]<<" jego ilość to: "
+                        <<quantities[realNumOfProduct]<<" a jego cena to: "<<prices[realNumOfProduct]<<endl;
+                    int editingOption = getValidatedInt("Czy na pewno chcesz usunąć ten produkt?\n"
+                                                        "Jeśli tak - wybierz 1, jeśli nie - wybierz dowolną inną liczbę");
                     //Usuwanie produktu - przechodzenie po elementach listy i nadpisywanie ich kolejnymi
                     if (editingOption==1){
                         for(realNumOfProduct; realNumOfProduct<counterOfElements-1; realNumOfProduct++){
@@ -184,13 +193,21 @@ int main()
                     }
                 }
                 break;
-
+            }
+            
             //Wyświetlanie podsumowania z magazynu
-            case 5:
+            case 5: {
                 cout<<endl<<"Podsumowanie"<<endl;       
                 if (counterOfElements == 0){
                     cout<<"Magazyn jest pusty"<<endl;
                 }else {
+                    float totalStockValue = 0; 
+                    float highestValue = 0;
+                    string highestValueProductName; 
+                    int highestValueProductQuantity; 
+                    int numOfProduct;
+                    float calculatedPrize;
+
                     for (int i=0; i<counterOfElements; i++){
                             calculatedPrize = quantities[i] * prices[i];
                             totalStockValue = totalStockValue + calculatedPrize;
@@ -205,15 +222,12 @@ int main()
                         //Podsumowanie
                         cout<<"Liczba różnych produktów: "<<counterOfElements<<endl;
                         cout<<"Łączna wartość magazynu: "<<totalStockValue<<" zł"<<endl;
-                        cout<<"Produkt o największej wartości: "<<highestValueProductName<<" ("<<highestValueProductQuantity<<" sztuk, "<<highestValue<<" zł)"<<endl;
-                        //Wyzerowanie wartości z podsumowania
-                        totalStockValue = 0;
-                        highestValueProductName = " ";
-                        highestValueProductQuantity = 0;
-                        highestValue = 0;
+                        cout<<"Produkt o największej wartości: "<<highestValueProductName<<" ("
+                            <<highestValueProductQuantity<<" sztuk, "<<highestValue<<" zł)"<<endl;
                 }
                 break;
-
+            }
+                
             //Zakańczanie działania programu
             case 6:
                 cout<<"Program zostaje zamknięty"<<endl;
