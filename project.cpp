@@ -1,13 +1,14 @@
 #include <iostream>
+#include <cmath>
 using namespace std;
 
-//funkcje do sprawdzania błędów 
+//funkcje do sprawdzania bledow (wprowadzanie liczb)
 int getValidatedInt (string prompt){
     int value;
     cout<<prompt<<endl;
 
-    while (!(cin>>value)){
-        cout<<"Błąd, musisz wprowadzić poprawną liczbę całkowitą"<<endl;
+    while (!(cin>>value) || value < 0){
+        cout<<"Błąd, musisz wprowadzić poprawną liczbę całkowitą (dodatnia!)"<<endl;
         cin.clear();
         cin.ignore(10000, '\n');
     }
@@ -18,9 +19,9 @@ int getValidatedInt (string prompt){
 float getValidatedFloat(string prompt){
     float value;
     cout<<prompt<<endl;
-    
-    while(!(cin>>value)){
-        cout<<"Błąd, musisz wprowadzić poprawną liczbę"<<endl;
+
+    while(!(cin>>value) || value < 0.0){
+        cout<<"Błąd, musisz wprowadzić poprawną liczbę (dodatnia!)"<<endl;
         cin.clear();
         cin.ignore(10000, '\n');
     }
@@ -64,7 +65,11 @@ int main()
                 string productName;
                 if (counterOfElements<100){
                     cout<<endl<<"Podaj nazwę produktu: "<<endl;
-                    getline(cin, productName);
+                    getline(cin >> ws, productName);
+                    if (productName.empty()){
+                        cout<<"Nazwa nie może być pusta"<<endl;
+                        break;
+                    }
                     productName[0] = toupper(productName[0]);
                     //Obsługa błędu - dodawanie produktu o takiej nazwie jaka już istnieje w magazynie
                     for (int i = 0; i< counterOfElements; i++){
@@ -81,7 +86,7 @@ int main()
                     }else{  
                         productNames[counterOfElements] = productName;
                         quantities[counterOfElements] = getValidatedInt("Podaj ilość produktów: ");
-                        prices[counterOfElements] = getValidatedFloat("Podaj cene produktu: ");
+                        prices[counterOfElements] = std::round(getValidatedFloat("Podaj cene produktu: ") * 100) / 100;
                         counterOfElements++;
                     }                    
                 }else {
@@ -90,20 +95,21 @@ int main()
                 break;
             }
             
+
             //Wyświetlanie raportu
             case 2: {
                 int numOfProduct;
-                float calculatedPrize;
+                float calculatedPrice;
                 cout<<endl<<"=== Raport magazynu ==="<<endl;    
                 if (counterOfElements == 0){
                     cout<<"Magazyn jest pusty"<<endl;
                 }else{   
                     for (int i=0; i<counterOfElements; i++){
-                            calculatedPrize = quantities[i] * prices[i];
+                            calculatedPrice = quantities[i] * prices[i];
                             numOfProduct = i+1;
                             cout<<numOfProduct<<". Produkt: "<<productNames[i]<<", Ilość: "
                                 <<quantities[i]<<", Cena jednostkowa: "<<prices[i]<<" zł, Łączna wartość: "
-                                <<calculatedPrize<<" zł"<<endl;
+                                <<calculatedPrice<<" zł"<<endl;
                     }
                 }
                 break;
@@ -127,8 +133,8 @@ int main()
                         }
                     } while (selectedNumOfProduct>counterOfElements || selectedNumOfProduct<=0);
 
-                    cout<<"Wybrany produkt to: "<<productNames[selectedNumOfProduct-1]<<" jego ilość to: "
-                        <<quantities[selectedNumOfProduct-1]<<" a jego cena to: "<<prices[selectedNumOfProduct-1]<<" zł"<<endl;
+                    cout<<"Wybrany produkt to: "<<productNames[selectedNumOfProduct-1]<<", jego ilość to: "
+                        <<quantities[selectedNumOfProduct-1]<<", a jego cena to: "<<prices[selectedNumOfProduct-1]<<" zł"<<endl;
                     cout<<"1. Edytuj ilość"<<endl;
                     cout<<"2. Edytuj cenę"<<endl;
                     //Obsługa błędu wybrania opcji spoza zakresu (1-2)
@@ -147,20 +153,20 @@ int main()
                         quantities[selectedNumOfProduct-1] = getValidatedInt("Wprowadź nową ilość: ");
                         break;
                     case 2:
-                        prices[selectedNumOfProduct-1] = getValidatedFloat("Wprowadź nową cenę: ");
+                        prices[selectedNumOfProduct-1] = std::round(getValidatedFloat("Wprowadź nową cenę: ") * 100) / 100;
                         break;
                     default:
                         break;
                     }
-                    cout<<"Produkt po edycji: "<<productNames[selectedNumOfProduct-1]<<" jego ilość to: "
-                        <<quantities[selectedNumOfProduct-1]<<" a jego cena to: "<<prices[selectedNumOfProduct-1]<<" zł"<<endl;
+                    cout<<"Produkt po edycji: "<<productNames[selectedNumOfProduct-1]<<", jego ilość to: "
+                        <<quantities[selectedNumOfProduct-1]<<", a jego cena to: "<<prices[selectedNumOfProduct-1]<<" zł"<<endl;
                 }
                 break;
             }
                 
 
             //Usuwanie produktu
-            case 4: {
+            case 4: {  
                 cout<<endl;
                 if (counterOfElements == 0){
                     cout<<"Magazyn jest pusty"<<endl;
@@ -179,7 +185,7 @@ int main()
                         <<quantities[realNumOfProduct]<<" a jego cena to: "<<prices[realNumOfProduct]<<endl;
                     int editingOption = getValidatedInt("Czy na pewno chcesz usunąć ten produkt?\n"
                                                         "Jeśli tak - wybierz 1, jeśli nie - wybierz dowolną inną liczbę");
-                    //Usuwanie produktu - przechodzenie po elementach listy i nadpisywanie ich kolejnymi
+                    //usuwanie produktu - przechodzenie po elementach listy i nadpisywanie ich kolejnymi
                     if (editingOption==1){
                         for(realNumOfProduct; realNumOfProduct<counterOfElements-1; realNumOfProduct++){
                             //cout<<"produkt usuwany: "<<productNames[realNumOfProduct]<<endl;
@@ -195,6 +201,7 @@ int main()
                 break;
             }
             
+
             //Wyświetlanie podsumowania z magazynu
             case 5: {
                 cout<<endl<<"Podsumowanie"<<endl;       
@@ -206,15 +213,15 @@ int main()
                     string highestValueProductName; 
                     int highestValueProductQuantity; 
                     int numOfProduct;
-                    float calculatedPrize;
+                    float calculatedPrice;
 
                     for (int i=0; i<counterOfElements; i++){
-                            calculatedPrize = quantities[i] * prices[i];
-                            totalStockValue = totalStockValue + calculatedPrize;
+                            calculatedPrice = quantities[i] * prices[i];
+                            totalStockValue = totalStockValue + calculatedPrice;
                             numOfProduct = i+1;
-                            //Sprawdzanie czy kolejny produkt jest droższy od poprzedniego - szukanie produktu o największej wartości
-                            if (calculatedPrize>highestValue){
-                                highestValue = calculatedPrize;
+                            //sprawdzanie czy kolejny produkt jest droższy od poprzedniego - szukanie produktu o największej wartości
+                            if (calculatedPrice>highestValue){
+                                highestValue = calculatedPrice;
                                 highestValueProductName = productNames[i];
                                 highestValueProductQuantity = quantities[i];
                             }
@@ -228,12 +235,12 @@ int main()
                 break;
             }
                 
-            //Zakańczanie działania programu
+            //Koniec działania programu
             case 6:
                 cout<<"Program zostaje zamknięty"<<endl;
                 break;
 
-            //Obsługa błędu wybrania opcji spoza zakresu (1-6)
+            //obsługa błędu wybrania opcji spoza zakresu (1-6)
             default:
                 cout<<"Wprowadzono niepoprawną wartość, wprowadź liczbę od 1 do 6"<<endl;
                 break;
